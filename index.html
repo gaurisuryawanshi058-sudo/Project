@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>
+    <h1 class="Title">BrainIQ Hub</h1>
+  </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #fff5f7 0%, #f0e6ff 50%, #e6f2ff 100%);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+    
+    .neon-glow {
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.3), 0 0 60px rgba(99, 102, 241, 0.1);
+    }
+    
+    .pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.05); }
+    }
+    
+    .float-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease-out;
+    }
+    
+    .option-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      touch-action: manipulation;
+      position: relative;
+      z-index: 999 !important;
+      cursor: pointer;
+      min-height: 70px;
+      pointer-events: auto !important;
+    }
+    
+    .option-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .brain-icon {
+      filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.5));
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    #test-screen,
+    #question-container,
+    #options-container {
+      position: relative;
+    }
+
+    #options-container button {
+      pointer-events: auto !important;
+    }
+
+    #exit-modal.hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="gradient-bg min-h-screen w-full text-gray-900 overflow-x-hidden"><!-- Login Screen -->
+   <div id="login-screen" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="glass-card rounded-3xl shadow-2xl p-6 md:p-8 w-full max-w-2xl">
+     <div class="text-center mb-6">
+      <div class="text-5xl mb-3">🔐</div>
+      <h1 class="text-3xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;">Welcome to BrainIQ Hub</h1>
+      <p class="text-gray-500">Log in if you already have an account, or create a new one to get started.</p>
+     </div>
+
+     <div class="flex bg-white/60 p-1 rounded-2xl mb-6 gap-1">
+      <button id="login-tab" type="button" onclick="showAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 text-white">Login</button>
+      <button id="signup-tab" type="button" onclick="showAuthTab('signup')" class="flex-1 py-2.5 rounded-xl font-semibold text-gray-600">Create Account</button>
+     </div>
+
+     <div id="auth-message" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-medium"></div>
+     <p class="mb-4 text-center text-xs text-gray-500">Your account details are stored locally in this browser using <code>localStorage</code>.</p>
+
+     <form id="login-form" class="grid grid-cols-1 gap-4" onsubmit="handleLogin(event)">
+      <div>
+       <label class="block text-sm font-semibold mb-2">User ID</label>
+       <input name="userId" type="text" placeholder="Enter user id" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Password</label>
+       <input name="password" type="password" placeholder="Enter password" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div class="pt-2 space-y-3">
+       <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold hover:from-indigo-500 hover:to-purple-500 transition-all">Login</button>
+       <p class="text-center text-sm text-gray-500">Don't have an account? <button type="button" onclick="showAuthTab('signup')" class="text-indigo-600 font-semibold">Create one</button></p>
+      </div>
+     </form>
+
+     <form id="signup-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden" onsubmit="handleCreateAccount(event)">
+      <div>
+       <label class="block text-sm font-semibold mb-2">User ID</label>
+       <input name="userId" type="text" placeholder="Choose a user id" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Password</label>
+       <input name="password" type="password" placeholder="Create a password" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Full Name</label>
+       <input name="name" type="text" placeholder="Enter your name" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Age</label>
+       <input name="age" type="number" min="1" max="120" placeholder="Enter age" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Email</label>
+       <input name="email" type="email" placeholder="Enter email" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+      </div>
+      <div>
+       <label class="block text-sm font-semibold mb-2">Gender</label>
+       <select name="gender" class="w-full rounded-xl border border-indigo-200 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-indigo-400" required>
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+       </select>
+      </div>
+      <div class="md:col-span-2 pt-2 space-y-3">
+       <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:from-emerald-500 hover:to-teal-500 transition-all">Create Account</button>
+       <p class="text-center text-sm text-gray-500">Already have an account? <button type="button" onclick="showAuthTab('login')" class="text-indigo-600 font-semibold">Login here</button></p>
+      </div>
+     </form>
+    </div>
+   </div><!-- Home Screen -->
+   <div id="home-screen" class="min-h-full flex flex-col hidden"><!-- Header -->
+    <header class="p-6 flex items-center justify-between gap-4 flex-wrap">
+     <div class="flex items-center gap-3"><span id="header-title" class="text-xl font-bold" style="font-family: 'Space Grotesk', sans-serif;">BrainIQ Hub</span>
+      <div class="glass-card px-3 py-2 rounded-lg text-sm">
+       <div class="font-semibold" id="user-name">Guest</div>
+       <div class="text-xs text-gray-500" id="user-details">Please sign in</div>
+      </div>
+     </div>
+     <div class="flex items-center gap-2"><button onclick="showHistory()" class="glass-card px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg> History </button><button onclick="logout()" class="glass-card px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/10 transition-colors">Logout</button>
+     </div>
+    </header><!-- Hero Section -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-8">
+     <div class="text-center max-w-2xl mx-auto mb-12">
+      <div class="relative inline-block mb-8">
+       <div class="text-8xl brain-icon">
+        🧠
+       </div>
+      </div>
+      <h1 id="main-title" class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent" style="font-family: 'Space Grotesk', sans-serif;">Discover Your Mind's Potential</h1>
+      <p id="main-tagline" class="text-lg text-gray-400 mb-8" style="font-family: 'Inter', sans-serif;">Comprehensive assessments for IQ, EQ, personality, and cognitive abilities with AI-powered insights</p><button id="start-btn" onclick="showTestSelection()" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl font-semibold text-lg hover:from-indigo-500 hover:to-purple-500 transition-all neon-glow transform hover:scale-105"> Start Your Assessment </button>
+     </div><!-- Feature Cards -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto w-full">
+      <div class="glass-card rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        🧠
+       </div>
+       <div class="font-semibold text-sm">
+        IQ Test
+       </div>
+       <div class="text-xs text-gray-400">
+        Logic &amp; Reasoning
+       </div>
+      </div>
+      <div class="glass-card rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        💝
+       </div>
+       <div class="font-semibold text-sm">
+        EQ Test
+       </div>
+       <div class="text-xs text-gray-400">
+        Emotional Intelligence
+       </div>
+      </div>
+      <div class="glass-card rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        🎭
+       </div>
+       <div class="font-semibold text-sm">
+        Personality
+       </div>
+       <div class="text-xs text-gray-400">
+        MBTI Style
+       </div>
+      </div>
+      <div class="glass-card rounded-xl p-4 text-center">
+       <div class="text-3xl mb-2">
+        👥
+       </div>
+       <div class="font-semibold text-sm">
+        Social IQ
+       </div>
+       <div class="text-xs text-gray-400">
+        Interpersonal Skills
+       </div>
+      </div>
+     </div>
+    </main>
+   </div><!-- Test Selection Screen -->
+   <div id="test-selection" class="min-h-full flex flex-col hidden">
+    <header class="p-6 flex items-center gap-4"><button onclick="goHome()" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold" style="font-family: 'Space Grotesk', sans-serif;">Choose Your Assessment</h2>
+    </header>
+    <main class="flex-1 p-6 overflow-auto flex flex-col">
+     <div class="grid gap-4 max-w-2xl mx-auto w-full"><!-- IQ Test Card -->
+      <div onclick="startTest('iq')" class="glass-card rounded-2xl p-6 cursor-pointer option-card hover:border-indigo-500/50">
+       <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 flex items-center justify-center text-3xl">
+         🧠
+        </div>
+        <div class="flex-1">
+         <h3 class="text-xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">IQ Assessment</h3>
+         <p class="text-gray-400 text-sm mb-3">Test your logical reasoning, pattern recognition, and problem-solving abilities</p>
+         <div class="flex gap-4 text-xs text-gray-500"><span>10 Questions</span> <span>⏱️ ~5 mins</span>
+         </div>
+        </div>
+        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- EQ Test Card -->
+      <div onclick="startTest('eq')" class="glass-card rounded-2xl p-6 cursor-pointer option-card hover:border-pink-500/50">
+       <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-pink-500/20 to-red-500/20 flex items-center justify-center text-3xl">
+         💝
+        </div>
+        <div class="flex-1">
+         <h3 class="text-xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">EQ Assessment</h3>
+         <p class="text-gray-400 text-sm mb-3">Measure your emotional intelligence, empathy, and self-awareness</p>
+         <div class="flex gap-4 text-xs text-gray-500"><span>10 Questions</span> <span>⏱️ ~5 mins</span>
+         </div>
+        </div>
+        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Personality Test Card -->
+      <div onclick="startTest('personality')" class="glass-card rounded-2xl p-6 cursor-pointer option-card hover:border-amber-500/50">
+       <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center text-3xl">
+         🎭
+        </div>
+        <div class="flex-1">
+         <h3 class="text-xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">Personality Type</h3>
+         <p class="text-gray-400 text-sm mb-3">Discover your personality type based on cognitive preferences</p>
+         <div class="flex gap-4 text-xs text-gray-500"><span>12 Questions</span> <span>⏱️ ~6 mins</span>
+         </div>
+        </div>
+        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Social Intelligence Test Card -->
+      <div onclick="startTest('social')" class="glass-card rounded-2xl p-6 cursor-pointer option-card hover:border-emerald-500/50">
+       <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/20 flex items-center justify-center text-3xl">
+         👥
+        </div>
+        <div class="flex-1">
+         <h3 class="text-xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">Social Intelligence</h3>
+         <p class="text-gray-400 text-sm mb-3">Evaluate your interpersonal skills and social awareness</p>
+         <div class="flex gap-4 text-xs text-gray-500"><span>10 Questions</span> <span>⏱️ ~5 mins</span>
+         </div>
+        </div>
+        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div><!-- Brain Type Test Card -->
+      <div onclick="startTest('brain')" class="glass-card rounded-2xl p-6 cursor-pointer option-card hover:border-cyan-500/50">
+       <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center text-3xl">
+         🧠
+        </div>
+        <div class="flex-1">
+         <h3 class="text-xl font-bold mb-1" style="font-family: 'Space Grotesk', sans-serif;">Brain Type</h3>
+         <p class="text-gray-400 text-sm mb-3">Find out if you're more analytical, creative, or balanced</p>
+         <div class="flex gap-4 text-xs text-gray-500"><span>10 Questions</span> <span>⏱️ ~5 mins</span>
+         </div>
+        </div>
+        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+       </div>
+      </div>
+     </div>
+    </main>
+   </div><!-- Test Screen -->
+   <div id="test-screen" class="min-h-screen flex flex-col hidden relative z-10">
+    <header class="p-6">
+     <div class="flex items-center justify-between mb-4"><button onclick="confirmExit()" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+      <div id="test-type-badge" class="glass-card px-4 py-2 rounded-full text-sm font-medium">
+       IQ Test
+      </div>
+      <div id="question-counter" class="text-sm text-gray-400">
+       1 / 10
+      </div>
+     </div>
+     <div class="w-full bg-white/10 rounded-full h-2">
+      <div id="progress-bar" class="progress-bar h-2 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full" style="width: 10%"></div>
+     </div>
+    </header>
+    <main class="flex-1 overflow-y-auto flex flex-col relative z-20 pb-32">
+     <div class="p-6 flex flex-col flex-1">
+      <div id="question-container" class="flex flex-col fade-in min-h-full relative z-30 pb-20">
+       <h2 id="question-text" class="text-xl md:text-2xl font-bold mb-8 text-center text-gray-900" style="font-family: 'Space Grotesk', sans-serif;">Loading question...</h2>
+       <div id="options-container" class="grid gap-3 max-w-xl mx-auto w-full mb-20 pb-16 relative z-40"><!-- Options will be rendered here -->
+       </div>
+      </div>
+     </div>
+    </main><!-- Exit Confirmation Modal -->
+    <div id="exit-modal" class="fixed inset-0 bg-black/70 flex items-center justify-center p-6 hidden z-50">
+     <div class="glass-card rounded-2xl p-6 max-w-sm w-full text-center">
+      <div class="text-4xl mb-4">
+       ⚠️
+      </div>
+      <h3 class="text-xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;">Exit Test?</h3>
+      <p class="text-gray-400 mb-6">Your progress will be lost if you exit now.</p>
+      <div class="flex gap-3"><button onclick="hideExitModal()" class="flex-1 py-3 glass-card rounded-xl font-medium hover:bg-white/10 transition-colors"> Continue </button> <button onclick="exitTest()" class="flex-1 py-3 bg-red-500/20 border border-red-500/50 rounded-xl font-medium hover:bg-red-500/30 transition-colors"> Exit </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="results-screen" class="min-h-full flex flex-col hidden">
+    <header class="p-6 flex items-center gap-4"><button onclick="goHome()" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg></button>
+     <h2 class="text-xl font-bold" style="font-family: 'Space Grotesk', sans-serif;">Your Results</h2>
+    </header>
+    <main class="flex-1 p-6 overflow-auto">
+     <div class="max-w-2xl mx-auto"><!-- Score Card -->
+      <div id="score-card" class="glass-card rounded-2xl p-8 text-center mb-6 neon-glow">
+       <div id="result-icon" class="text-6xl mb-4">
+        🧠
+       </div>
+       <h3 id="result-title" class="text-2xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;">IQ Score</h3>
+       <div id="result-score" class="text-6xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">
+        0
+       </div>
+       <div id="result-category" class="text-lg text-gray-400 mb-4">
+        Calculating...
+       </div>
+       <div id="result-stats" class="flex justify-center gap-6 text-sm text-gray-400"><span>✓ <span id="correct-count">0</span> Correct</span> <span>✗ <span id="wrong-count">0</span> Wrong</span>
+       </div>
+      </div><!-- Interpretation -->
+      <div class="glass-card rounded-2xl p-6 mb-6">
+       <h4 class="font-bold mb-3 flex items-center gap-2" style="font-family: 'Space Grotesk', sans-serif;"><span>📊</span> What This Means</h4>
+       <p id="result-interpretation" class="text-gray-400 leading-relaxed">Loading interpretation...</p>
+      </div><!-- AI Recommendations -->
+      <div class="glass-card rounded-2xl p-6 mb-6">
+       <h4 class="font-bold mb-3 flex items-center gap-2" style="font-family: 'Space Grotesk', sans-serif;"><span>💡</span> AI-Powered Recommendations</h4>
+       <div id="recommendations" class="space-y-3"><!-- Recommendations will be rendered here -->
+       </div>
+      </div><!-- Action Buttons -->
+      <div class="flex gap-4"><button onclick="showTestSelection()" class="flex-1 py-4 glass-card rounded-xl font-medium hover:bg-white/10 transition-colors"> Take Another Test </button> <button onclick="showHistory()" class="flex-1 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl font-medium hover:from-indigo-500 hover:to-purple-500 transition-colors"> View History </button>
+      </div>
+     </div>
+    </main>
+   </div><!-- History Screen -->
+   <div id="history-screen" class="min-h-full flex flex-col hidden">
+    <header class="p-6 flex items-center gap-4"><button onclick="goHome()" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg></button>
+     <h2 class="text-xl font-bold" style="font-family: 'Space Grotesk', sans-serif;">Test History</h2>
+    </header>
+    <main class="flex-1 p-6 overflow-auto">
+     <div id="history-container" class="max-w-2xl mx-auto space-y-4"><!-- History items will be rendered here -->
+     </div>
+     <div id="empty-history" class="text-center py-16 hidden">
+      <div class="text-6xl mb-4">
+       📚
+      </div>
+      <h3 class="text-xl font-bold mb-2" style="font-family: 'Space Grotesk', sans-serif;">No Tests Yet</h3>
+      <p class="text-gray-400 mb-6">Complete your first assessment to see your history here</p><button onclick="showTestSelection()" class="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl font-medium"> Start a Test </button>
+     </div>
+    </main>
+   </div><!-- Toast Container -->
+   <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"></div>
+   </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'BrainIQ Hub',
+      tagline: 'Discover Your Mind\'s Potential',
+      cta_button_text: 'Start Your Assessment',
+      background_color: '#0f0f23',
+      surface_color: '#1a1a3e',
+      text_color: '#e5e7eb',
+      primary_action_color: '#6366f1',
+      secondary_action_color: '#a855f7'
+    };
+
+    let config = { ...defaultConfig };
+    let testHistory = [];
+    let currentTest = null;
+    let currentQuestionIndex = 0;
+    let answers = [];
+
+    function loadAccountsFromStorage() {
+      try {
+        const savedAccounts = JSON.parse(localStorage.getItem('brainiq_accounts') || '[]');
+        return Array.isArray(savedAccounts) ? savedAccounts : [];
+      } catch (error) {
+        console.error('Could not read saved accounts:', error);
+        return [];
+      }
+    }
+
+    function saveAccountsToStorage(updatedAccounts) {
+      accounts = Array.isArray(updatedAccounts) ? updatedAccounts : [];
+      localStorage.setItem('brainiq_accounts', JSON.stringify(accounts));
+    }
+
+    function loadCurrentUserFromStorage() {
+      try {
+        return JSON.parse(localStorage.getItem('brainiq_user') || 'null');
+      } catch (error) {
+        console.error('Could not read current user:', error);
+        return null;
+      }
+    }
+
+    let currentUser = loadCurrentUserFromStorage();
+    let accounts = loadAccountsFromStorage();
+
+    if (currentUser && currentUser.userId && !accounts.some(account => account.userId === currentUser.userId)) {
+      saveAccountsToStorage([...accounts, currentUser]);
+    }
+
+    // Question Banks
+    const questionBanks = {
+      iq: [
+        {
+          question: "What comes next? 2, 6, 12, 20, ?",
+          options: ["30", "32", "28", "35"],
+          correct: 0,
+          explanation: "Add 4, then 6, then 8... so next is +10 = 30"
+        },
+        {
+          question: "If all dogs are animals, are all animals dogs?",
+          options: ["Yes", "No", "Maybe", "Need more info"],
+          correct: 1,
+          explanation: "Just because dogs are animals doesn't mean all animals are dogs"
+        },
+        {
+          question: "Which one doesn't belong? Apple, Banana, Carrot, Orange",
+          options: ["Apple", "Banana", "Carrot", "Orange"],
+          correct: 2,
+          explanation: "Carrot is a vegetable, others are fruits"
+        },
+        {
+          question: "If you have 5 apples and eat 2, how many do you have?",
+          options: ["3", "5", "7", "2"],
+          correct: 0,
+          explanation: "You have 3 apples left (though you ate 2)"
+        },
+        {
+          question: "What's the next letter? A, C, E, G, ?",
+          options: ["I", "H", "J", "F"],
+          correct: 0,
+          explanation: "Each letter skips one: A(skip B)C(skip D)E..."
+        },
+        {
+          question: "A is taller than B. B is taller than C. Who is shortest?",
+          options: ["A", "B", "C", "All same"],
+          correct: 2,
+          explanation: "C is shortest since A > B > C"
+        },
+        {
+          question: "If you flip a coin, what's the chance of heads?",
+          options: ["50%", "25%", "75%", "100%"],
+          correct: 0,
+          explanation: "Either heads or tails = 50/50 chance"
+        },
+        {
+          question: "Which word rhymes with 'cat'? Bat, Fish, Dog, Bird",
+          options: ["Bat", "Fish", "Dog", "Bird"],
+          correct: 0,
+          explanation: "'Bat' rhymes with 'cat'"
+        }
+      ],
+      eq: [
+        {
+          question: "When a friend is upset, what's your first instinct?",
+          options: ["Try to fix the problem immediately", "Listen and validate their feelings first", "Tell them it's not a big deal", "Change the subject to cheer them up"],
+          correct: 1,
+          explanation: "Emotional intelligence involves first acknowledging and validating emotions"
+        },
+        {
+          question: "You receive criticism at work. How do you typically respond?",
+          options: ["Become defensive immediately", "Feel hurt but reflect on the feedback", "Dismiss it as jealousy", "Take it personally for days"],
+          correct: 1,
+          explanation: "High EQ involves processing feedback constructively"
+        },
+        {
+          question: "You notice a colleague seems withdrawn. What do you do?",
+          options: ["Ignore it—not your business", "Privately ask if they're okay", "Tell everyone they seem off", "Assume they're being rude"],
+          correct: 1,
+          explanation: "EQ includes noticing and appropriately responding to others' emotional states"
+        },
+        {
+          question: "When you're feeling overwhelmed, you typically:",
+          options: ["Lash out at others", "Recognize the feeling and take a break", "Pretend everything is fine", "Blame others for your stress"],
+          correct: 1,
+          explanation: "Self-awareness and self-regulation are key EQ components"
+        },
+        {
+          question: "In a heated argument, the best approach is to:",
+          options: ["Win at all costs", "Take a moment to calm down before responding", "Give the silent treatment", "Bring up past issues"],
+          correct: 1,
+          explanation: "Emotional regulation during conflict shows high EQ"
+        },
+        {
+          question: "How do you handle your own mistakes?",
+          options: ["Blame circumstances or others", "Acknowledge them and learn from them", "Dwell on them for weeks", "Pretend they didn't happen"],
+          correct: 1,
+          explanation: "Taking responsibility shows emotional maturity"
+        },
+        {
+          question: "When someone shares good news, you:",
+          options: ["Compare it to your achievements", "Feel genuinely happy for them", "Point out potential problems", "Change the subject"],
+          correct: 1,
+          explanation: "Genuine happiness for others shows empathy"
+        },
+        {
+          question: "You're asked to do something you disagree with. You:",
+          options: ["Refuse rudely", "Express your concerns respectfully", "Do it but complain to others", "Silently resent the person"],
+          correct: 1,
+          explanation: "Assertive communication is an EQ skill"
+        },
+        {
+          question: "When facing a setback, your mindset is usually:",
+          options: ["This always happens to me", "What can I learn from this?", "Someone else caused this", "I give up"],
+          correct: 1,
+          explanation: "Resilience and growth mindset indicate high EQ"
+        },
+        {
+          question: "How well can you identify what you're feeling?",
+          options: ["I rarely know what I'm feeling", "I can usually name my emotions accurately", "I only feel happy or angry", "Feelings are unimportant to me"],
+          correct: 1,
+          explanation: "Emotional self-awareness is fundamental to EQ"
+        }
+      ],
+      personality: [
+        {
+          question: "At a party, you typically:",
+          options: ["Talk to many people, even strangers", "Stay with people you know", "Find a quiet corner", "Leave early"],
+          traits: { E: 0, I: 1 },
+          dimension: "EI"
+        },
+        {
+          question: "When making decisions, you rely more on:",
+          options: ["Logic and objective analysis", "Personal values and how others feel", "Gut instinct", "What others advise"],
+          traits: { T: 0, F: 1 },
+          dimension: "TF"
+        },
+        {
+          question: "You prefer to:",
+          options: ["Have a detailed plan", "Be spontaneous and flexible", "Follow others' plans", "Avoid planning altogether"],
+          traits: { J: 0, P: 1 },
+          dimension: "JP"
+        },
+        {
+          question: "When learning something new, you prefer:",
+          options: ["Theoretical concepts and patterns", "Practical, hands-on experience", "Watching others first", "Reading instructions carefully"],
+          traits: { N: 0, S: 1 },
+          dimension: "NS"
+        },
+        {
+          question: "In group projects, you tend to:",
+          options: ["Take charge and organize", "Support others and collaborate", "Work independently on your part", "Follow what the group decides"],
+          traits: { E: 0, I: 2 },
+          dimension: "EI"
+        },
+        {
+          question: "You find it more interesting to discuss:",
+          options: ["Future possibilities and theories", "Current events and practical matters", "Past experiences", "Whatever others want to discuss"],
+          traits: { N: 0, S: 1 },
+          dimension: "NS"
+        },
+        {
+          question: "When a friend makes a mistake, you:",
+          options: ["Point out what went wrong directly", "Consider their feelings first", "Say nothing to avoid conflict", "Help them fix it without commenting"],
+          traits: { T: 0, F: 1 },
+          dimension: "TF"
+        },
+        {
+          question: "Your workspace is usually:",
+          options: ["Neat and organized", "Creatively messy but functional", "Depends on my mood", "Whatever is convenient"],
+          traits: { J: 0, P: 1 },
+          dimension: "JP"
+        },
+        {
+          question: "After socializing, you feel:",
+          options: ["Energized and happy", "Tired and need alone time", "Depends on the people", "Indifferent"],
+          traits: { E: 0, I: 1 },
+          dimension: "EI"
+        },
+        {
+          question: "You are more impressed by:",
+          options: ["Principles and logic", "Compassion and empathy", "Results and achievements", "Creativity and innovation"],
+          traits: { T: 0, F: 1 },
+          dimension: "TF"
+        },
+        {
+          question: "You prefer instructions that are:",
+          options: ["Step-by-step and detailed", "General guidelines with freedom", "Visual and demonstrated", "Minimal—figure it out yourself"],
+          traits: { S: 0, N: 1 },
+          dimension: "NS"
+        },
+        {
+          question: "Deadlines make you:",
+          options: ["Work efficiently and meet them", "Feel stressed but productive last-minute", "Anxious throughout", "Indifferent—I work at my pace"],
+          traits: { J: 0, P: 1 },
+          dimension: "JP"
+        }
+      ],
+      social: [
+        {
+          question: "In a conversation, you notice someone's body language more than their words.",
+          options: ["Always true", "Usually true", "Sometimes true", "Rarely true"],
+          correct: 0
+        },
+        {
+          question: "You can easily tell when someone is uncomfortable, even if they don't say so.",
+          options: ["Very accurate", "Somewhat accurate", "Not very accurate", "I rarely notice"],
+          correct: 0
+        },
+        {
+          question: "When meeting new people, you:",
+          options: ["Adapt your communication style to them", "Stay the same regardless", "Feel awkward and avoid it", "Let them lead entirely"],
+          correct: 0
+        },
+        {
+          question: "In group dynamics, you often understand unspoken tensions.",
+          options: ["Almost always", "Often", "Sometimes", "Rarely"],
+          correct: 0
+        },
+        {
+          question: "You find it easy to build rapport with different types of people.",
+          options: ["Very easy", "Somewhat easy", "Challenging", "Very difficult"],
+          correct: 0
+        },
+        {
+          question: "When someone tells a story, you:",
+          options: ["Listen actively and ask follow-up questions", "Wait for your turn to share", "Get distracted easily", "Think about what to say next"],
+          correct: 0
+        },
+        {
+          question: "You can usually predict how someone will react to news.",
+          options: ["Very accurately", "Fairly accurately", "Not very well", "I don't try to predict"],
+          correct: 0
+        },
+        {
+          question: "In conflicts between others, you:",
+          options: ["Can see both perspectives easily", "Usually side with one person", "Try to avoid getting involved", "Feel confused about what happened"],
+          correct: 0
+        },
+        {
+          question: "You adjust your sense of humor based on your audience.",
+          options: ["Always", "Usually", "Sometimes", "Never—I am who I am"],
+          correct: 0
+        },
+        {
+          question: "After a social event, you:",
+          options: ["Reflect on interactions and what you learned", "Forget about it quickly", "Worry about what you said", "Feel drained and avoid reflection"],
+          correct: 0
+        }
+      ],
+      brain: [
+        {
+          question: "When solving a problem, you prefer to:",
+          options: ["Analyze data and facts systematically", "Brainstorm creative solutions", "Trust your intuition", "Discuss with others first"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "You remember things better when they are:",
+          options: ["Written in lists or charts", "Associated with images or stories", "Connected to emotions", "Repeated multiple times"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "In your free time, you prefer:",
+          options: ["Puzzles, strategy games, or coding", "Art, music, or creative writing", "A mix of both", "Physical activities"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "When explaining something, you use:",
+          options: ["Precise facts and statistics", "Metaphors and analogies", "Whatever seems to fit", "Demonstrations and examples"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "Your notes are typically:",
+          options: ["Structured and organized", "Full of doodles and diagrams", "Messy but meaningful to you", "I don't take notes"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "When reading, you prefer:",
+          options: ["Non-fiction and technical content", "Fiction and imaginative stories", "Both equally", "I prefer videos"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "In a debate, you rely on:",
+          options: ["Logic and evidence", "Emotional appeal and storytelling", "A combination of both", "Avoiding debates altogether"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "Your ideal work environment involves:",
+          options: ["Data analysis and problem-solving", "Design, innovation, and creativity", "A balance of both", "Teamwork and collaboration"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "When learning, you prefer:",
+          options: ["Step-by-step logical progression", "Big picture concepts first", "Hands-on experimentation", "Discussion and collaboration"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        },
+        {
+          question: "You consider yourself more:",
+          options: ["Practical and realistic", "Imaginative and visionary", "Balanced between both", "Adaptable to situations"],
+          traits: { analytical: 0, creative: 1 },
+          dimension: "AC"
+        }
+      ]
+    };
+
+    // Test metadata
+    const testMeta = {
+      iq: { name: 'IQ Assessment', icon: '🧠', color: 'indigo' },
+      eq: { name: 'EQ Assessment', icon: '💝', color: 'pink' },
+      personality: { name: 'Personality Type', icon: '🎭', color: 'amber' },
+      social: { name: 'Social Intelligence', icon: '👥', color: 'emerald' },
+      brain: { name: 'Brain Type', icon: '🧠', color: 'cyan' }
+    };
+
+    // Data handler for persistence
+    const dataHandler = {
+      onDataChanged(data) {
+        testHistory = data;
+        function renderHistory() {
+  const container = document.getElementById("history-container");
+  const empty = document.getElementById("empty-history");
+
+  container.innerHTML = "";
+
+  if (testHistory.length === 0) {
+    empty.classList.remove("hidden");
+    return;
+  }
+
+  empty.classList.add("hidden");
+
+  testHistory.slice().reverse().forEach(item => {
+    const card = document.createElement("div");
+    card.className = "glass-card rounded-xl p-4 flex justify-between items-center";
+
+    card.innerHTML = `
+      <div class="flex items-center gap-3">
+        <div class="text-2xl">${item.icon}</div>
+        <div>
+          <div class="font-semibold">${item.test}</div>
+          <div class="text-sm text-gray-400">${item.category}</div>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="font-bold">${item.score}</div>
+        <div class="text-xs text-gray-400">${item.date}</div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+        renderHistory();
+      }
+    };
+
+    // Initialize SDKs
+    async function initializeApp() {
+      bindAuthForms();
+      applyConfig();
+      updateUserDisplay();
+      showScreen(currentUser ? 'home-screen' : 'login-screen');
+      if (!currentUser) {
+        showAuthTab('login');
+      }
+
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            applyConfig();
+            // Load history from local storage
+const saved = localStorage.getItem("brainiq_history");
+if (saved) {
+  testHistory = JSON.parse(saved);
+}
+renderHistory();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.background_color || defaultConfig.background_color,
+                set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+              },
+              {
+                get: () => cfg.surface_color || defaultConfig.surface_color,
+                set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+              },
+              {
+                get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                set: (v) => { cfg.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+              },
+              {
+                get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                set: (v) => { cfg.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['app_title', cfg.app_title || defaultConfig.app_title],
+            ['tagline', cfg.tagline || defaultConfig.tagline],
+            ['cta_button_text', cfg.cta_button_text || defaultConfig.cta_button_text]
+          ])
+        });
+      }
+       function loadHistory() {
+    const container = document.getElementById("history-container");
+    const history = JSON.parse(localStorage.getItem("brainiq_history")) || [];
+
+    container.innerHTML = "";
+
+    if (history.length === 0) {
+        container.innerHTML = "<p class='text-gray-500'>No tests taken yet.</p>";
+        return;
+    }
+
+    history.reverse().forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-white p-4 rounded-lg shadow mb-4";
+
+        card.innerHTML = `
+            <h3 class="font-semibold text-blue-600">${item.test}</h3>
+            <p>Score: ${item.score} / ${item.total}</p>
+            <p class="text-sm text-gray-500">${item.date}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        try {
+          const result = await window.dataSdk.init(dataHandler);
+          if (!result.isOk) {
+            showToast('Failed to load history', 'error');
+          }
+        } catch (error) {
+          console.error('Data SDK unavailable, using localStorage only:', error);
+        }
+      }
+    }
+
+    function applyConfig() {
+      document.getElementById('header-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('main-title').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('main-tagline').textContent = 'Comprehensive assessments for IQ, EQ, personality, and cognitive abilities with AI-powered insights';
+      document.getElementById('start-btn').textContent = config.cta_button_text || defaultConfig.cta_button_text;
+      
+      // Apply colors
+      document.documentElement.style.setProperty('--bg-color', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--surface-color', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-color', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--primary-color', config.primary_action_color || defaultConfig.primary_action_color);
+      document.documentElement.style.setProperty('--secondary-color', config.secondary_action_color || defaultConfig.secondary_action_color);
+    }
+
+    function showAuthTab(tab) {
+      const loginTab = document.getElementById('login-tab');
+      const signupTab = document.getElementById('signup-tab');
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+
+      if (!loginTab || !signupTab || !loginForm || !signupForm) return;
+
+      const activeClasses = ['bg-gradient-to-r', 'from-indigo-600', 'to-purple-600', 'text-white', 'shadow-lg'];
+
+      [loginTab, signupTab].forEach(button => {
+        button.classList.remove(...activeClasses);
+        button.classList.add('text-gray-600');
+      });
+
+      loginForm.classList.add('hidden');
+      signupForm.classList.add('hidden');
+      showAuthMessage('');
+
+      if (tab === 'signup') {
+        signupTab.classList.add(...activeClasses);
+        signupTab.classList.remove('text-gray-600');
+        signupForm.classList.remove('hidden');
+      } else {
+        loginTab.classList.add(...activeClasses);
+        loginTab.classList.remove('text-gray-600');
+        loginForm.classList.remove('hidden');
+      }
+    }
+
+    function bindAuthForms() {
+      const loginForm = document.getElementById('login-form');
+      const signupForm = document.getElementById('signup-form');
+
+      if (loginForm && !loginForm.dataset.bound) {
+        loginForm.addEventListener('submit', handleLogin);
+        loginForm.dataset.bound = 'true';
+      }
+
+      if (signupForm && !signupForm.dataset.bound) {
+        signupForm.addEventListener('submit', handleCreateAccount);
+        signupForm.dataset.bound = 'true';
+      }
+    }
+
+    function showAuthMessage(message, type = 'info') {
+      const messageBox = document.getElementById('auth-message');
+      if (!messageBox) return;
+
+      if (!message) {
+        messageBox.textContent = '';
+        messageBox.className = 'hidden mb-4 rounded-xl px-4 py-3 text-sm font-medium';
+        return;
+      }
+
+      const stateClasses = {
+        error: 'mb-4 rounded-xl px-4 py-3 text-sm font-medium bg-red-100 text-red-700 border border-red-200',
+        warning: 'mb-4 rounded-xl px-4 py-3 text-sm font-medium bg-amber-100 text-amber-700 border border-amber-200',
+        success: 'mb-4 rounded-xl px-4 py-3 text-sm font-medium bg-emerald-100 text-emerald-700 border border-emerald-200',
+        info: 'mb-4 rounded-xl px-4 py-3 text-sm font-medium bg-indigo-100 text-indigo-700 border border-indigo-200'
+      };
+
+      messageBox.className = stateClasses[type] || stateClasses.info;
+      messageBox.textContent = message;
+    }
+
+    function handleLogin(event) {
+      if (event) event.preventDefault();
+      const form = event?.target || document.getElementById('login-form');
+      if (!form) return false;
+
+      accounts = loadAccountsFromStorage();
+      const formData = new FormData(form);
+      const userId = (formData.get('userId') || '').toString().trim();
+      const password = (formData.get('password') || '').toString();
+
+      if (!userId || !password) {
+        showAuthMessage('Please enter user ID and password', 'warning');
+        showToast('Please enter user ID and password', 'warning');
+        return;
+      }
+
+      const matchedAccount = accounts.find(account => account.userId === userId && account.password === password);
+
+      if (!matchedAccount) {
+        showAuthMessage('Invalid user ID or password. Please create an account first if you are new.', 'error');
+        showToast('Invalid user ID or password', 'error');
+        return;
+      }
+
+      currentUser = { ...matchedAccount };
+      localStorage.setItem('brainiq_user', JSON.stringify(currentUser));
+      updateUserDisplay();
+      showAuthMessage('Logged in successfully!', 'success');
+      showScreen('home-screen');
+      showToast(`Welcome back, ${currentUser.name}!`);
+      form.reset();
+      return false;
+    }
+
+    function handleCreateAccount(event) {
+      if (event) event.preventDefault();
+      const form = event?.target || document.getElementById('signup-form');
+      if (!form) return false;
+
+      accounts = loadAccountsFromStorage();
+      const formData = new FormData(form);
+
+      const newAccount = {
+        userId: (formData.get('userId') || '').toString().trim(),
+        password: (formData.get('password') || '').toString(),
+        name: (formData.get('name') || '').toString().trim(),
+        age: (formData.get('age') || '').toString().trim(),
+        email: (formData.get('email') || '').toString().trim(),
+        gender: (formData.get('gender') || '').toString().trim()
+      };
+
+      if (!newAccount.userId || !newAccount.password || !newAccount.name || !newAccount.age || !newAccount.email || !newAccount.gender) {
+        showAuthMessage('Please fill in all fields to create your account', 'warning');
+        showToast('Please fill in all fields', 'warning');
+        return;
+      }
+
+      if (accounts.some(account => account.userId.toLowerCase() === newAccount.userId.toLowerCase())) {
+        showAuthMessage('This user ID already exists. Please choose another one.', 'warning');
+        showToast('This user ID already exists', 'warning');
+        return;
+      }
+
+      if (accounts.some(account => account.email.toLowerCase() === newAccount.email.toLowerCase())) {
+        showAuthMessage('This email is already registered. Please log in instead.', 'warning');
+        showToast('This email is already registered', 'warning');
+        return;
+      }
+
+      saveAccountsToStorage([...accounts, newAccount]);
+
+      currentUser = { ...newAccount };
+      localStorage.setItem('brainiq_user', JSON.stringify(currentUser));
+      updateUserDisplay();
+      showAuthMessage('Account created and saved locally in this browser!', 'success');
+      showScreen('home-screen');
+      showToast(`Account created for ${currentUser.name}!`);
+      form.reset();
+      return false;
+    }
+
+    function updateUserDisplay() {
+      const userName = document.getElementById('user-name');
+      const userDetails = document.getElementById('user-details');
+
+      if (!userName || !userDetails) return;
+
+      if (currentUser) {
+        userName.textContent = currentUser.name;
+        userDetails.textContent = `${currentUser.email} • Age ${currentUser.age} • ${currentUser.gender}`;
+      } else {
+        userName.textContent = 'Guest';
+        userDetails.textContent = 'Please sign in';
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('brainiq_user');
+      showScreen('login-screen');
+      showAuthTab('login');
+      showToast('Logged out successfully');
+    }
+
+    // Navigation functions
+    function showScreen(screenId) {
+      const screenIds = ['login-screen', 'home-screen', 'test-selection', 'test-screen', 'results-screen', 'history-screen'];
+
+      screenIds.forEach(id => {
+        const screen = document.getElementById(id);
+        if (screen) {
+          screen.classList.add('hidden');
+        }
+      });
+
+      const activeScreen = document.getElementById(screenId);
+      if (activeScreen) {
+        activeScreen.classList.remove('hidden');
+      }
+    }
+
+    function goHome() {
+      showScreen(currentUser ? 'home-screen' : 'login-screen');
+    }
+
+    function showTestSelection() {
+      if (!currentUser) {
+        showToast('Please log in first', 'warning');
+        showScreen('login-screen');
+        return;
+      }
+      showScreen('test-selection');
+    }
+
+    function showHistory() {
+      if (!currentUser) {
+        showToast('Please log in first', 'warning');
+        showScreen('login-screen');
+        return;
+      }
+      showScreen('history-screen');
+      loadHistory();
+    }
+
+    // Test functions
+    function startTest(testType) {
+      currentTest = testType;
+      currentQuestionIndex = 0;
+      answers = [];
+      
+      const meta = testMeta[testType];
+      document.getElementById('test-type-badge').textContent = meta.name;
+      
+      showScreen('test-screen');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const questions = questionBanks[currentTest];
+      const question = questions[currentQuestionIndex];
+      const total = questions.length;
+      
+      // Update progress
+      document.getElementById('question-counter').textContent = `${currentQuestionIndex + 1} / ${total}`;
+      document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
+      
+      // Update question
+      const container = document.getElementById('question-container');
+      container.classList.remove('fade-in');
+      void container.offsetWidth; // Trigger reflow
+      container.classList.add('fade-in');
+      
+      document.getElementById('question-text').textContent = question.question;
+      
+      // Render options
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'option-card glass-card p-4 rounded-xl text-left hover:border-indigo-500/50 hover:shadow-lg transition-all w-full';
+        button.style.cursor = 'pointer';
+        button.style.pointerEvents = 'auto';
+        button.innerHTML = `
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-sm font-bold mr-3 text-indigo-700">
+            ${String.fromCharCode(65 + index)}
+          </span>
+          <span class="text-gray-800">${option}</span>
+        `;
+        button.addEventListener('click', () => selectAnswer(index));
+        optionsContainer.appendChild(button);
+      });
+
+      const app = document.getElementById('app');
+      if (app) {
+        app.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function selectAnswer(answerIndex) {
+      answers.push(answerIndex);
+      
+      const questions = questionBanks[currentTest];
+      
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        calculateResults();
+      }
+    }
+
+    function calculateResults() {
+      const questions = questionBanks[currentTest];
+      let score = 0;
+      let correct = 0;
+      let resultData = {};
+      
+      if (currentTest === 'personality') {
+        // Calculate MBTI-style personality
+        const traits = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        
+        questions.forEach((q, i) => {
+          const answer = answers[i];
+          if (q.traits) {
+            Object.entries(q.traits).forEach(([trait, correctAnswer]) => {
+              if (answer === correctAnswer || answer === correctAnswer + 1) {
+                traits[trait]++;
+              }
+            });
+          }
+        });
+        
+        const type = 
+          (traits.E >= traits.I ? 'E' : 'I') +
+          (traits.S >= traits.N ? 'S' : 'N') +
+          (traits.T >= traits.F ? 'T' : 'F') +
+          (traits.J >= traits.P ? 'J' : 'P');
+        
+        resultData = {
+          type,
+          category: getPersonalityCategory(type),
+          score: Math.round((Math.max(traits.E, traits.I) + Math.max(traits.S, traits.N) + Math.max(traits.T, traits.F) + Math.max(traits.J, traits.P)) / 12 * 100)
+        };
+      } else if (currentTest === 'brain') {
+        // Calculate brain type
+        let analytical = 0;
+        let creative = 0;
+        
+        questions.forEach((q, i) => {
+          const answer = answers[i];
+          if (answer === 0) analytical++;
+          else if (answer === 1) creative++;
+        });
+        
+        const total = analytical + creative;
+        let brainType = 'Balanced';
+        if (analytical > creative + 2) brainType = 'Analytical';
+        else if (creative > analytical + 2) brainType = 'Creative';
+        
+        resultData = {
+          type: brainType,
+          category: brainType + ' Thinker',
+          score: Math.round(Math.max(analytical, creative) / questions.length * 100),
+          analytical,
+          creative
+        };
+      } else {
+        // IQ, EQ, Social - count correct answers
+        questions.forEach((q, i) => {
+          if (answers[i] === q.correct) {
+            correct++;
+          }
+        });
+        
+        score = Math.round((correct / questions.length) * 100);
+        
+        if (currentTest === 'iq') {
+          // Convert to IQ scale (simplified)
+          score = Math.round(85 + (correct / questions.length) * 30);
+        }
+        
+        resultData = {
+          score,
+          correct,
+          total: questions.length,
+          category: getCategory(currentTest, score)
+        };
+      }
+      
+      showResults(resultData);
+      function saveResult(resultData) {
+  const meta = testMeta[currentTest];
+
+  const record = {
+    test: meta.name,
+    icon: meta.icon,
+    score: resultData.score || resultData.type,
+    category: resultData.category,
+    date: new Date().toLocaleString()
+  };
+
+  testHistory.push(record);
+
+  // Save to local storage
+  localStorage.setItem("brainiq_history", JSON.stringify(testHistory));
+
+  renderHistory();
+}
+
+      saveResult(resultData);
+    }
+
+    function getCategory(testType, score) {
+      if (testType === 'iq') {
+        if (score >= 130) return 'Superior';
+        if (score >= 115) return 'Above Average';
+        if (score >= 100) return 'Average';
+        if (score >= 85) return 'Below Average';
+        return 'Needs Development';
+      } else {
+        if (score >= 90) return 'Excellent';
+        if (score >= 70) return 'Good';
+        if (score >= 50) return 'Average';
+        return 'Needs Improvement';
+      }
+    }
+
+    function getPersonalityCategory(type) {
+      const categories = {
+        'INTJ': 'The Architect',
+        'INTP': 'The Logician',
+        'ENTJ': 'The Commander',
+        'ENTP': 'The Debater',
+        'INFJ': 'The Advocate',
+        'INFP': 'The Mediator',
+        'ENFJ': 'The Protagonist',
+        'ENFP': 'The Campaigner',
+        'ISTJ': 'The Logistician',
+        'ISFJ': 'The Defender',
+        'ESTJ': 'The Executive',
+        'ESFJ': 'The Consul',
+        'ISTP': 'The Virtuoso',
+        'ISFP': 'The Adventurer',
+        'ESTP': 'The Entrepreneur',
+        'ESFP': 'The Entertainer'
+      };
+      return categories[type] || 'Unique Personality';
+    }
+
+    function showResults(resultData) {
+      const meta = testMeta[currentTest];
+      
+      document.getElementById('result-icon').textContent = meta.icon;
+      document.getElementById('result-title').textContent = meta.name + ' Result';
+      
+      if (currentTest === 'personality') {
+        document.getElementById('result-score').textContent = resultData.type;
+        document.getElementById('result-category').textContent = resultData.category;
+        document.getElementById('result-stats').innerHTML = `<span>Confidence: ${resultData.score}%</span>`;
+      } else if (currentTest === 'brain') {
+        document.getElementById('result-score').textContent = resultData.type;
+        document.getElementById('result-category').textContent = resultData.category;
+        document.getElementById('result-stats').innerHTML = `
+          <span>🔬 Analytical: ${resultData.analytical}</span>
+          <span>🎨 Creative: ${resultData.creative}</span>
+        `;
+      } else {
+        document.getElementById('result-score').textContent = resultData.score;
+        document.getElementById('result-category').textContent = resultData.category;
+        document.getElementById('correct-count').textContent = resultData.correct;
+        document.getElementById('wrong-count').textContent = resultData.total - resultData.correct;
+        document.getElementById('result-stats').innerHTML = `<span>✓ <span id="correct-count">${resultData.correct}</span> Correct</span> <span>✗ <span id="wrong-count">${resultData.total - resultData.correct}</span> Wrong</span>`;
+      }
+      
+      document.getElementById('result-interpretation').textContent = getInterpretation(currentTest, resultData);
+      renderRecommendations(currentTest, resultData);
+      
+      showScreen('results-screen');
+    }
+
+    function getInterpretation(testType, data) {
+      const interpretations = {
+        iq: {
+          high: "Your logical reasoning and problem-solving abilities are exceptional. You demonstrate strong pattern recognition and analytical thinking skills.",
+          medium: "You show solid cognitive abilities with room for growth. Your reasoning skills are well-developed for everyday challenges.",
+          low: "Your results indicate areas for cognitive development. With practice and the right strategies, you can significantly improve your logical reasoning skills."
+        },
+        eq: {
+          high: "You possess excellent emotional intelligence. You're highly attuned to your own emotions and those of others, enabling effective communication and relationships.",
+          medium: "Your emotional awareness is developing well. You can recognize and manage emotions in most situations but may benefit from deeper self-reflection.",
+          low: "Emotional intelligence is a skill that can be developed. Focus on self-awareness and empathy to strengthen your emotional connections."
+        },
+        social: {
+          high: "You excel at reading social cues and navigating interpersonal dynamics. Your ability to understand and connect with others is a significant strength.",
+          medium: "You have good social awareness with potential for enhancement. Practice active listening and observation to further develop these skills.",
+          low: "Social intelligence can be improved through intentional practice. Focus on observing body language and asking thoughtful questions."
+        },
+        personality: "Your personality type reflects your natural preferences in how you perceive the world and make decisions. Understanding these traits can help you leverage your strengths and work on growth areas.",
+        brain: "Your brain type indicates your preferred thinking style. Both analytical and creative thinking are valuable—the goal is to develop both while leveraging your natural strengths."
+      };
+      
+      if (testType === 'personality' || testType === 'brain') {
+        return interpretations[testType];
+      }
+      
+      const score = data.score;
+      if (score >= 70) return interpretations[testType].high;
+      if (score >= 50) return interpretations[testType].medium;
+      return interpretations[testType].low;
+    }
+
+    function renderRecommendations(testType, data) {
+      const recommendations = getRecommendations(testType, data);
+      const container = document.getElementById('recommendations');
+      
+      container.innerHTML = recommendations.map((rec, i) => `
+        <div class="flex items-start gap-3 p-3 rounded-lg bg-white/5">
+          <span class="text-lg">${rec.icon}</span>
+          <div>
+            <div class="font-medium text-sm mb-1">${rec.title}</div>
+            <div class="text-xs text-gray-400">${rec.description}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getRecommendations(testType, data) {
+      const recs = {
+        iq: [
+          { icon: '🧩', title: 'Practice Logic Puzzles', description: 'Engage with Sudoku, chess, or strategy games to sharpen reasoning skills.' },
+          { icon: '📚', title: 'Read Diverse Topics', description: 'Expose yourself to new subjects to build neural connections.' },
+          { icon: '🎯', title: 'Challenge Your Assumptions', description: 'Question your first answer and consider alternative perspectives.' },
+          { icon: '😴', title: 'Prioritize Sleep', description: 'Quality sleep is essential for cognitive function and memory consolidation.' }
+        ],
+        eq: [
+          { icon: '🪞', title: 'Practice Self-Reflection', description: 'Journal daily about your emotions and what triggered them.' },
+          { icon: '👂', title: 'Active Listening', description: 'Focus fully on speakers without planning your response.' },
+          { icon: '🧘', title: 'Mindfulness Meditation', description: 'Regular meditation improves emotional awareness and regulation.' },
+          { icon: '💬', title: 'Express Your Feelings', description: 'Communicate your emotions clearly and respectfully.' }
+        ]
+      };
+
+      return recs[testType] || [];
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>
