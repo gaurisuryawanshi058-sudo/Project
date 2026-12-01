@@ -43,3 +43,25 @@ Developed as an academic mini-project.
 ---
 
 BrainIQ Hub | Explore Your Mind, Understand Yourself 🧠
+
+
+## Project Screenshots
+
+### 1. Home Page
+![Home Page](screenshots/Home%20page.png)
+
+### 2. Create Account Page
+![Create Account Page](screenshots/Create%20Account%20page.png)
+
+### 3. Login Page
+![Login Page](screenshots/Login%20page.png)
+
+### 4. Assessments Page
+![Assessments Page](screenshots/Assessments%20page.png)
+
+### 5. Question Page
+![Question Page](screenshots/Question%20page.png)
+
+### 6. Results and AI Recommendation
+![Results and AI Recommendation](screenshots/Results%20and%20AI%20Recommendation.png)
+
